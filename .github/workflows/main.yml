@@ -28,12 +28,12 @@ jobs:
         run: dotnet workload install maui ios --source https://api.nuget.org/v3/index.json
 
       - name: Restore NuGet packages
-        run: dotnet restore -p:TargetFrameworks=net9.0-ios
+        run: dotnet restore -p:TargetFrameworks=net11.0-ios
       - name: Build iOS app
         run: dotnet build -f net9.0-ios -c Release -p:_CodesignEnabled=false
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: maui-ios-build
-          path: "**/bin/Release/net9.0-ios/ios-arm64/**"
+          path: "**/bin/Release/net11.0-ios/ios-arm64/**"
           if-no-files-found: warn
