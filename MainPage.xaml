@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="passwords.MainPage"
+             Title="TopoMan Passwords">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20" RowSpacing="16">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="12" HorizontalOptions="Center">
+            <Label Text="TopoMan Passwords"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Button x:Name="AddButton"
+                    Text="+"
+                    FontSize="28"
+                    FontAttributes="Bold"
+                    WidthRequest="64"
+                    HeightRequest="64"
+                    CornerRadius="32"
+                    BackgroundColor="#2563EB"
+                    TextColor="White"
+                    HorizontalOptions="Center"
+                    Clicked="OnAddButtonClicked" />
+        </VerticalStackLayout>
+
+        <Label Grid.Row="1"
+               Text="Αποθηκευμένοι Κωδικοί (πατήστε για προβολή με PIN)"
+               FontSize="14"
+               TextColor="Gray" />
+
+        <CollectionView x:Name="PasswordsCollectionView"
+                        Grid.Row="2"
+                        SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="Δεν υπάρχουν ακόμα αποθηκευμένοι κωδικοί. Πατήστε + για προσθήκη."
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="Gray"
+                       HorizontalTextAlignment="Center" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border StrokeThickness="1"
+                            Stroke="#E2E8F0"
+                            Padding="16"
+                            Margin="0,0,0,10"
+                            StrokeShape="RoundRectangle 12">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnEntryTapped"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="{Binding ServiceName}"
+                                       FontSize="18"
+                                       FontAttributes="Bold" />
+                                <Label Text="••••••••••••••"
+                                       FontSize="14"
+                                       TextColor="Gray" />
+                            </VerticalStackLayout>
+
+                            <Label Grid.Column="1"
+                                   Text="Προβολή"
+                                   TextColor="#2563EB"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
