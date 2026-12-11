@@ -24,7 +24,7 @@ jobs:
         run: dotnet workload install maui ios --source https://api.nuget.org/v3/index.json
 
       - name: Restore NuGet packages
-        run: dotnet restore
+        run: dotnet restore -f net11.0-ios
 
       - name: Build iOS app
         run: dotnet build -f net11.0-ios -c Release -p:_CodesignEnabled=false
