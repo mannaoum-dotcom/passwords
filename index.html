@@ -870,6 +870,26 @@
     </div>
   </div>
 
+  <!-- Modal Επιβεβαίωσης Κωδικού/PIN για Εμφάνιση / Αντιγραφή / Επεξεργασία -->
+  <div id="action-pin-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="action-pin-title">Επαλήθευση Ταυτότητας</h2>
+        <button class="close-btn" data-close="action-pin-modal">✕</button>
+      </div>
+      <p id="action-pin-desc" class="small-muted" style="margin: 0 0 12px;">
+        Εισάγετε τον Κύριο Κωδικό / PIN για να εμφανιστεί ο κωδικός.
+      </p>
+      <div class="field">
+        <input type="password" id="action-pin-input" placeholder="Κύριος Κωδικός ή PIN" autocomplete="current-password" />
+      </div>
+      <p id="action-pin-error" style="color: var(--danger); font-size: 13px; margin: -6px 0 10px; display: none;">
+        Λάθος κωδικός. Δοκιμάστε ξανά.
+      </p>
+      <button type="button" class="btn-block" id="action-pin-confirm-btn">Επιβεβαίωση</button>
+    </div>
+  </div>
+
   <script>
     (function () {
       // Δημιουργία ενσωματωμένου εικονιδίου SVG/Canvas για iPhone Home Screen (apple-touch-icon) & Web Manifest
@@ -930,7 +950,9 @@
       let activeSecretKey = null; // Κλειδί CryptoKey (AES-GCM)
       let isLocked = false;
       let revealedIds = new Set();
+      let revealTimers = new Map();
       let pendingDeleteId = null;
+      let pendingProtectedCallback = null;
 
       // Βοηθητικές συναρτήσεις κρυπτογραφίας (Web Crypto API)
       const enc = new TextEncoder();
@@ -1180,6 +1202,96 @@
         });
       });
 
+      // Απαίτηση κωδικού/PIN πριν από Εμφάνιση, Αντιγραφή Κωδικού ή Επεξεργασία
+      function requirePinForAction(description, callback) {
+        const hasPin = Boolean(localStorage.getItem(STORAGE_KEYS.PIN_HASH));
+        pendingProtectedCallback = callback;
+
+        document.getElementById('action-pin-input').value = '';
+        document.getElementById('action-pin-error').style.display = 'none';
+
+        if (hasPin) {
+          document.getElementById('action-pin-title').textContent = 'Εισαγωγή Κωδικού / PIN';
+          document.getElementById('action-pin-desc').textContent = description;
+          document.getElementById('action-pin-input').placeholder = 'Κύριος Κωδικός ή PIN';
+          document.getElementById('action-pin-confirm-btn').textContent = 'Επιβεβαίωση';
+        } else {
+          document.getElementById('action-pin-title').textContent = 'Ορισμός Κωδικού / PIN';
+          document.getElementById('action-pin-desc').textContent =
+            'Δεν έχετε ορίσει ακόμα κωδικό ασφαλείας. Πληκτρολογήστε ένα PIN (τουλ. 4 χαρακτήρες) για να προστατεύσετε την εμφάνιση των κωδικών.';
+          document.getElementById('action-pin-input').placeholder = 'Νέο PIN (τουλ. 4 χαρακτήρες)';
+          document.getElementById('action-pin-confirm-btn').textContent = 'Ορισμός & Συνέχεια';
+        }
+
+        openModal('action-pin-modal');
+        setTimeout(() => document.getElementById('action-pin-input').focus(), 120);
+      }
+
+      async function verifyActionPin() {
+        const val = document.getElementById('action-pin-input').value.trim();
+        const storedHash = localStorage.getItem(STORAGE_KEYS.PIN_HASH);
+        const errEl = document.getElementById('action-pin-error');
+
+        if (!storedHash) {
+          // Πρώτος ορισμός PIN επί τόπου
+          if (val.length < 4) {
+            errEl.textContent = 'Εισάγετε τουλάχιστον 4 χαρακτήρες.';
+            errEl.style.display = 'block';
+            return;
+          }
+          const hash = await sha256Hex(val);
+          activeSecretKey = await deriveAesKey(val);
+          localStorage.setItem(STORAGE_KEYS.PIN_HASH, hash);
+          await saveVault();
+          updateLockUI();
+          closeModal('action-pin-modal');
+          showToast('Το PIN ορίστηκε!');
+          if (pendingProtectedCallback) {
+            const cb = pendingProtectedCallback;
+            pendingProtectedCallback = null;
+            cb();
+          }
+          return;
+        }
+
+        const inputHash = await sha256Hex(val);
+        if (inputHash !== storedHash) {
+          errEl.textContent = 'Λάθος κωδικός. Δοκιμάστε ξανά.';
+          errEl.style.display = 'block';
+          document.getElementById('action-pin-input').value = '';
+          document.getElementById('action-pin-input').focus();
+          return;
+        }
+
+        closeModal('action-pin-modal');
+        if (pendingProtectedCallback) {
+          const cb = pendingProtectedCallback;
+          pendingProtectedCallback = null;
+          cb();
+        }
+      }
+
+      document.getElementById('action-pin-confirm-btn').addEventListener('click', verifyActionPin);
+      document.getElementById('action-pin-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyActionPin();
+        }
+      });
+
+      // Αυτόματη απόκρυψη κωδικού μετά από 15 δευτερόλεπτα
+      function revealEntryTemporarily(id) {
+        revealedIds.add(id);
+        renderEntries();
+        if (revealTimers.has(id)) clearTimeout(revealTimers.get(id));
+        const timer = setTimeout(() => {
+          revealedIds.delete(id);
+          revealTimers.delete(id);
+          renderEntries();
+        }, 15000);
+        revealTimers.set(id, timer);
+      }
+
       // Γεννήτρια Ισχυρών Κωδικών (CSPRNG)
       function generateStrongPassword() {
         const len = parseInt(document.getElementById('gen-length').value, 10) || 16;
@@ -1219,21 +1331,39 @@
         if (!entry) return;
 
         if (action === 'toggle') {
-          if (revealedIds.has(id)) revealedIds.delete(id);
-          else revealedIds.add(id);
-          renderEntries();
+          if (revealedIds.has(id)) {
+            revealedIds.delete(id);
+            if (revealTimers.has(id)) {
+              clearTimeout(revealTimers.get(id));
+              revealTimers.delete(id);
+            }
+            renderEntries();
+          } else {
+            requirePinForAction(
+              `Εισάγετε τον κωδικό σας για να εμφανιστεί το συνθηματικό του «${entry.service}».`,
+              () => revealEntryTemporarily(id)
+            );
+          }
         } else if (action === 'copy-user') {
           copyText(entry.username, 'Το όνομα χρήστη');
         } else if (action === 'copy-pass') {
-          copyText(entry.password, 'Ο κωδικός');
+          requirePinForAction(
+            `Εισάγετε τον κωδικό σας για να αντιγραφεί το συνθηματικό του «${entry.service}».`,
+            () => copyText(entry.password, 'Ο κωδικός')
+          );
         } else if (action === 'edit') {
-          document.getElementById('entry-modal-title').textContent = 'Επεξεργασία Κωδικού';
-          document.getElementById('entry-id').value = entry.id;
-          document.getElementById('entry-service').value = entry.service;
-          document.getElementById('entry-username').value = entry.username;
-          document.getElementById('entry-password').value = entry.password;
-          document.getElementById('entry-notes').value = entry.notes || '';
-          openModal('entry-modal');
+          requirePinForAction(
+            `Εισάγετε τον κωδικό σας για να επεξεργαστείτε το «${entry.service}».`,
+            () => {
+              document.getElementById('entry-modal-title').textContent = 'Επεξεργασία Κωδικού';
+              document.getElementById('entry-id').value = entry.id;
+              document.getElementById('entry-service').value = entry.service;
+              document.getElementById('entry-username').value = entry.username;
+              document.getElementById('entry-password').value = entry.password;
+              document.getElementById('entry-notes').value = entry.notes || '';
+              openModal('entry-modal');
+            }
+          );
         } else if (action === 'delete') {
           pendingDeleteId = id;
           document.getElementById('confirm-text').textContent =
@@ -1247,6 +1377,10 @@
         if (!pendingDeleteId) return;
         entries = entries.filter(x => x.id !== pendingDeleteId);
         revealedIds.delete(pendingDeleteId);
+        if (revealTimers.has(pendingDeleteId)) {
+          clearTimeout(revealTimers.get(pendingDeleteId));
+          revealTimers.delete(pendingDeleteId);
+        }
         pendingDeleteId = null;
         await saveVault();
         renderEntries();
@@ -1368,6 +1502,8 @@
         activeSecretKey = null;
         entries = [];
         revealedIds.clear();
+        revealTimers.forEach(t => clearTimeout(t));
+        revealTimers.clear();
         renderEntries();
         document.getElementById('unlock-input').value = '';
         document.getElementById('unlock-error').style.display = 'none';
