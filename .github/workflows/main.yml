@@ -31,6 +31,7 @@ jobs:
         run: |
           dotnet publish passwords.csproj \
             -f net11.0-ios \
+            -p:TargetFrameworks=net11.0-ios \
             -c Release \
             -r ios-arm64 \
             -p:ArchiveOnBuild=true \
