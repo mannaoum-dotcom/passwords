@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Κωδικοί" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <title>Κωδικοί - Ασφαλής Διαχείριση</title>
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="manifest-link" rel="manifest" />
+  <style>
+    /* Μεταβλητές θεμάτων (Light & Dark iOS palette) */
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --card-secondary: #e5e5ea;
+      --text: #1c1c1e;
+      --text-secondary: #6e6e73;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --danger: #ff3b30;
+      --danger-soft: rgba(255, 59, 48, 0.12);
+      --success: #34c759;
+      --warning: #ff9500;
+      --border: rgba(60, 60, 67, 0.14);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --card-secondary: #2c2c2e;
+        --text: #ffffff;
+        --text-secondary: #98989d;
+        --accent: #0a84ff;
+        --accent-soft: rgba(10, 132, 255, 0.18);
+        --danger: #ff453a;
+        --danger-soft: rgba(255, 69, 58, 0.18);
+        --success: #30d158;
+        --warning: #ff9f0a;
+        --border: rgba(255, 255, 255, 0.14);
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 92px);
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Επικεφαλίδα */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Ενημερωτική μπάρα αποθήκευσης */
+    .notice-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .notice-banner strong {
+      color: var(--accent);
+    }
+
+    /* Μπάρα αναζήτησης */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 38px 12px 38px;
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--card-secondary);
+      border: none;
+      color: var(--text-secondary);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Λίστα εγγραφών */
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .entry-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .entry-identity {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .entry-title-wrap {
+      min-width: 0;
+    }
+
+    .entry-title {
+      font-size: 16px;
+      font-weight: 650;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-user {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 2px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-menu {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      background: var(--card-secondary);
+      border: none;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .mini-btn:active {
+      opacity: 0.7;
+    }
+
+    .secret-row {
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .secret-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: all;
+    }
+
+    .entry-notes {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+      padding: 6px 8px;
+      border-left: 2px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      word-break: break-word;
+    }
+
+    .copy-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .copy-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Κενή κατάσταση */
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      margin: 10px 0 6px;
+      color: var(--text);
+      font-size: 17px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    /* Κάτω μπάρα ενεργειών */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(var(--safe-bottom) + 8px);
+      z-index: 40;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .bottom-bar {
+        background: rgba(28, 28, 30, 0.86);
+      }
+    }
+
+    .bottom-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1fr;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--card-secondary);
+      color: var(--text);
+    }
+
+    .nav-btn.add {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    /* Modals & Lock Screen */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(var(--safe-bottom) + 18px);
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2);
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .close-btn {
+      background: var(--card-secondary);
+      border: none;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-block {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 13px;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-block.secondary {
+      background: var(--card-secondary);
+      color: var(--text);
+    }
+
+    .btn-block.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Γεννήτρια κωδικών */
+    .gen-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 17px;
+      font-weight: 600;
+      word-break: break-all;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14.5px;
+    }
+
+    .toggle-row:last-of-type {
+      border-bottom: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+
+    /* Οθόνη κλειδώματος (PIN / Κύριος Κωδικός) */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #lock-screen.active {
+      display: flex;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    /* Toast μήνυμα */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 12px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: rgba(28, 28, 30, 0.94);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.24s ease;
+      z-index: 120;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .small-muted {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast επιβεβαίωσης -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Αντιγράφηκε!</div>
+
+  <!-- Οθόνη Κλειδώματος -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 style="margin: 0 0 6px; font-size: 21px;">Κλειδωμένο Θησαυροφυλάκιο</h2>
+      <p class="small-muted" style="margin: 0 0 16px;">Εισάγετε τον Κύριο Κωδικό / PIN για αποκρυπτογράφηση των κωδικών σας.</p>
+      <div class="field">
+        <input type="password" id="unlock-input" placeholder="Κύριος Κωδικός ή PIN" autocomplete="current-password" />
+      </div>
+      <button class="btn-block" id="unlock-btn">Ξεκλείδωμα</button>
+      <p id="unlock-error" style="color: var(--danger); font-size: 13px; margin: 10px 0 0; display: none;">Λάθος κωδικός. Δοκιμάστε ξανά.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Επικεφαλίδα -->
+    <header>
+      <div class="title-group">
+        <h1>Κωδικοί</h1>
+        <p id="entries-count">0 αποθηκευμένοι λογαριασμοί</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="lock-now-btn" title="Κλείδωμα τώρα" style="display: none;" aria-label="Κλείδωμα τώρα">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="open-settings-btn" title="Ασφάλεια & Αντίγραφα" aria-label="Ασφάλεια και Αντίγραφα">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ενημέρωση τοπικής αποθήκευσης -->
+    <div class="notice-banner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" style="flex-shrink:0; margin-top:1px;">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <div>
+        <strong>Τοπική Αποθήκευση iPhone:</strong> Οι κωδικοί φυλάσσονται αποκλειστικά στη συσκευή σας με κρυπτογράφηση AES-GCM. Κάνετε τακτικά <strong>Εξαγωγή Αντιγράφου (JSON)</strong> από τις Ρυθμίσεις ώστε να μην χαθούν αν καθαριστούν τα δεδομένα του Safari.
+      </div>
+    </div>
+
+    <!-- Αναζήτηση -->
+    <div class="search-wrap">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="search" id="search-input" class="search-input" placeholder="Αναζήτηση υπηρεσίας ή email..." />
+      <button id="clear-search" class="clear-search" aria-label="Καθαρισμός αναζήτησης">✕</button>
+    </div>
+
+    <!-- Λίστα κωδικών -->
+    <main id="entries-list" class="entries-list"></main>
+  </div>
+
+  <!-- Σταθερή κάτω μπάρα -->
+  <nav class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="nav-btn" id="open-gen-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+        </svg>
+        Γεννήτρια
+      </button>
+      <button class="nav-btn add" id="open-add-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Νέος Κωδικός
+      </button>
+      <button class="nav-btn" id="open-backup-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Backup
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Προσθήκης / Επεξεργασίας -->
+  <div id="entry-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="entry-modal-title">Νέος Κωδικός</h2>
+        <button class="close-btn" data-close="entry-modal">✕</button>
+      </div>
+      <form id="entry-form">
+        <input type="hidden" id="entry-id" />
+        <div class="field">
+          <label for="entry-service">Υπηρεσία / Ιστότοπος *</label>
+          <input type="text" id="entry-service" placeholder="π.χ. Gmail, Τράπεζα, Instagram" required />
+        </div>
+        <div class="field">
+          <label for="entry-username">Όνομα Χρήστη / Email *</label>
+          <input type="text" id="entry-username" placeholder="π.χ. name@email.com" autocomplete="off" autocapitalize="none" required />
+        </div>
+        <div class="field">
+          <label for="entry-password">Κωδικός Πρόσβασης *</label>
+          <div class="input-with-btn">
+            <input type="text" id="entry-password" placeholder="Εισάγετε ή δημιουργήστε κωδικό" autocomplete="off" autocapitalize="none" required />
+            <button type="button" class="mini-btn" id="inline-gen-btn" style="padding: 0 12px; font-weight: 600; color: var(--accent);">Τυχαίος</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="entry-notes">Σημειώσεις (προαιρετικό)</label>
+          <textarea id="entry-notes" rows="2" placeholder="π.χ. Κωδικός ανάκτησης ή ερώτηση ασφαλείας"></textarea>
+        </div>
+        <button type="submit" class="btn-block">Αποθήκευση Κωδικού</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Γεννήτριας Κωδικών -->
+  <div id="gen-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Γεννήτρια Ισχυρών Κωδικών</h2>
+        <button class="close-btn" data-close="gen-modal">✕</button>
+      </div>
+      <div id="gen-output" class="gen-box">----------------</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+        <button type="button" class="copy-btn" id="gen-refresh-btn">Νέος Κωδικός</button>
+        <button type="button" class="copy-btn primary" id="gen-copy-btn">Αντιγραφή</button>
+      </div>
+      <div class="field">
+        <label for="gen-length">Μήκος κωδικού: <span id="gen-length-val" style="color: var(--accent);">16</span> χαρακτήρες</label>
+        <input type="range" id="gen-length" min="8" max="32" value="16" />
+      </div>
+      <div class="toggle-row">
+        <span>Κεφαλαία γράμματα (A-Z)</span>
+        <input type="checkbox" id="gen-upper" checked />
+      </div>
+      <div class="toggle-row">
+        <span>Πεζά γράμματα (a-z)</span>
+        <input type="checkbox" id="gen-lower" checked />
+      </div>
+      <div class="toggle-row">
+        <span>Αριθμοί (0-9)</span>
+        <input type="checkbox" id="gen-numbers" checked />
+      </div>
+      <div class="toggle-row">
+        <span>Σύμβολα (!@#$%&*)</span>
+        <input type="checkbox" id="gen-symbols" checked />
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ρυθμίσεων, Κύριου PIN & Backup -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Ασφάλεια & Αντίγραφα</h2>
+        <button class="close-btn" data-close="settings-modal">✕</button>
+      </div>
+
+      <!-- Ενότητα PIN / Κύριου Κωδικού -->
+      <h3 style="margin: 0 0 6px; font-size: 16px;">Κλείδωμα με Κύριο Κωδικό / PIN</h3>
+      <p class="small-muted" id="pin-status-text" style="margin: 0 0 10px;">
+        Ορίστε ένα PIN ή Κύριο Κωδικό για να κλειδώνει η εφαρμογή και να κρυπτογραφούνται τα δεδομένα σας.
+      </p>
+      <div class="field">
+        <input type="password" id="new-pin-input" placeholder="Νέο PIN ή Κύριος Κωδικός (τουλ. 4 χαρακτήρες)" />
+      </div>
+      <button type="button" class="btn-block" id="save-pin-btn">Ενεργοποίηση / Αλλαγή Κλειδώματος</button>
+      <button type="button" class="btn-block danger" id="remove-pin-btn" style="display: none;">Απενεργοποίηση Κλειδώματος</button>
+
+      <div class="divider"></div>
+
+      <!-- Ενότητα Εξαγωγής / Εισαγωγής JSON -->
+      <h3 style="margin: 0 0 6px; font-size: 16px;">Αντίγραφα Ασφαλείας (JSON)</h3>
+      <p class="small-muted" style="margin: 0 0 10px;">
+        Αποθηκεύστε ένα αντίγραφο στα Αρχεία (Files) ή στο iCloud Drive του iPhone σας.
+      </p>
+      <button type="button" class="btn-block secondary" id="export-json-btn">Εξαγωγή Αντιγράφου (.json)</button>
+      <button type="button" class="btn-block secondary" id="import-json-trigger">Εισαγωγή Αντιγράφου (.json)</button>
+      <input type="file" id="import-file-input" accept=".json,application/json" style="display: none;" />
+
+      <div class="divider"></div>
+
+      <!-- Οδηγίες Προσθήκης στην Οθόνη Αφετηρίας -->
+      <h3 style="margin: 0 0 6px; font-size: 16px;">Εγκατάσταση στο iPhone</h3>
+      <p class="small-muted" style="margin: 0;">
+        Στο Safari πατήστε το κουμπί <strong>Κοινή χρήση</strong> (τετράγωνο με βέλος προς τα πάνω) και επιλέξτε <strong>«Προσθήκη στην Οθόνη Αφετηρίας»</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modal Επιβεβαίωσης Διαγραφής -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Διαγραφή Κωδικού</h2>
+        <button class="close-btn" data-close="confirm-modal">✕</button>
+      </div>
+      <p id="confirm-text" class="small-muted" style="font-size: 14.5px; color: var(--text); margin: 0 0 16px;">
+        Είστε σίγουροι ότι θέλετε να διαγράψετε αυτήν την εγγραφή;
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button type="button" class="btn-block secondary" data-close="confirm-modal" style="margin:0;">Ακύρωση</button>
+        <button type="button" class="btn-block danger" id="confirm-delete-btn" style="margin:0;">Διαγραφή</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Δημιουργία ενσωματωμένου εικονιδίου SVG/Canvas για iPhone Home Screen (apple-touch-icon) & Web Manifest
+      function setupPWAAssets() {
+        const svgIcon = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0a84ff"/>
+                <stop offset="100%" stop-color="#0051d5"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="112" fill="url(#g)"/>
+            <rect x="136" y="232" width="240" height="176" rx="36" fill="#ffffff"/>
+            <path d="M184 232v-48a72 72 0 0 1 144 0v48" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round"/>
+            <circle cx="256" cy="306" r="22" fill="#0051d5"/>
+            <rect x="245" y="316" width="22" height="44" rx="11" fill="#0051d5"/>
+          </svg>`;
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon.trim());
+
+        // Μετατροπή σε PNG via Canvas για μέγιστη συμβατότητα στο iOS Safari
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 512, 512);
+          const pngUrl = canvas.toDataURL('image/png');
+          document.getElementById('apple-touch-icon').href = pngUrl;
+
+          const manifest = {
+            name: 'Κωδικοί - Διαχείριση',
+            short_name: 'Κωδικοί',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#000000',
+            theme_color: '#0a84ff',
+            icons: [
+              { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+        };
+        img.src = svgDataUrl;
+      }
+
+      // Κλειδιά αποθήκευσης στο localStorage
+      const STORAGE_KEYS = {
+        PIN_HASH: 'pm_el_pin_hash_v1',
+        SALT: 'pm_el_salt_v1',
+        VAULT: 'pm_el_vault_v1'
+      };
+
+      // Κατάσταση εφαρμογής στη μνήμη
+      let entries = [];
+      let activeSecretKey = null; // Κλειδί CryptoKey (AES-GCM)
+      let isLocked = false;
+      let revealedIds = new Set();
+      let pendingDeleteId = null;
+
+      // Βοηθητικές συναρτήσεις κρυπτογραφίας (Web Crypto API)
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+
+      function bufToBase64(buffer) {
+        const bytes = new Uint8Array(buffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function base64ToBuf(base64) {
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes.buffer;
+      }
+
+      async function sha256Hex(text) {
+        const hash = await crypto.subtle.digest('SHA-256', enc.encode(text));
+        return Array.from(new Uint8Array(hash))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+
+      function getOrCreateSalt() {
+        let saltB64 = localStorage.getItem(STORAGE_KEYS.SALT);
+        if (!saltB64) {
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          saltB64 = bufToBase64(salt.buffer);
+          localStorage.setItem(STORAGE_KEYS.SALT, saltB64);
+        }
+        return new Uint8Array(base64ToBuf(saltB64));
+      }
+
+      async function deriveAesKey(passphrase) {
+        const salt = getOrCreateSalt();
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(passphrase),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          {
+            name: 'PBKDF2',
+            salt: salt,
+            iterations: 100000,
+            hash: 'SHA-256'
+          },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      // Προεπιλεγμένο κλειδί συσκευής όταν δεν έχει οριστεί PIN χρήστη
+      async function getDefaultDeviceKey() {
+        return deriveAesKey('iphone-local-vault-default-key-v1');
+      }
+
+      async function saveVault() {
+        try {
+          const key = activeSecretKey || (await getDefaultDeviceKey());
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const plaintext = enc.encode(JSON.stringify(entries));
+          const ciphertext = await crypto.subtle.encrypt(
+            { name: 'AES-GCM', iv: iv },
+            key,
+            plaintext
+          );
+          const payload = {
+            iv: bufToBase64(iv.buffer),
+            data: bufToBase64(ciphertext)
+          };
+          localStorage.setItem(STORAGE_KEYS.VAULT, JSON.stringify(payload));
+        } catch (err) {
+          showToast('Σφάλμα αποθήκευσης δεδομένων');
+        }
+      }
+
+      async function loadVault() {
+        const raw = localStorage.getItem(STORAGE_KEYS.VAULT);
+        if (!raw) {
+          entries = [];
+          return true;
+        }
+        try {
+          const payload = JSON.parse(raw);
+          const key = activeSecretKey || (await getDefaultDeviceKey());
+          const decrypted = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: new Uint8Array(base64ToBuf(payload.iv)) },
+            key,
+            base64ToBuf(payload.data)
+          );
+          entries = JSON.parse(dec.decode(decrypted));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // Toast επιβεβαίωσης
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      // Αντιγραφή στο πρόχειρο με fallback για iOS Safari
+      function copyText(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(label + ' αντιγράφηκε!'))
+            .catch(() => fallbackCopy(text, label));
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(label + ' αντιγράφηκε!');
+        } catch (e) {
+          showToast('Αδυναμία αντιγραφής');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Ασφαλής διαφυγή HTML
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Ενημέρωση UI κλειδώματος
+      function updateLockUI() {
+        const hasPin = Boolean(localStorage.getItem(STORAGE_KEYS.PIN_HASH));
+        document.getElementById('lock-now-btn').style.display = hasPin ? 'inline-flex' : 'none';
+        document.getElementById('remove-pin-btn').style.display = hasPin ? 'block' : 'none';
+        document.getElementById('pin-status-text').textContent = hasPin
+          ? 'Το κλείδωμα είναι ΕΝΕΡΓΟ. Μπορείτε να αλλάξετε ή να αφαιρέσετε τον Κύριο Κωδικό.'
+          : 'Ορίστε ένα PIN ή Κύριο Κωδικό για να κλειδώνει η εφαρμογή και να κρυπτογραφούνται τα δεδομένα σας.';
+      }
+
+      // Απόδοση λίστας κωδικών
+      function renderEntries() {
+        const listEl = document.getElementById('entries-list');
+        const query = document.getElementById('search-input').value.trim().toLowerCase();
+        document.getElementById('clear-search').style.display = query ? 'flex' : 'none';
+
+        const filtered = entries.filter(item =>
+          item.service.toLowerCase().includes(query) ||
+          item.username.toLowerCase().includes(query)
+        );
+
+        document.getElementById('entries-count').textContent =
+          entries.length === 1
+            ? '1 αποθηκευμένος λογαριασμός'
+            : `${entries.length} αποθηκευμένοι λογαριασμοί`;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <h3>${query ? 'Δεν βρέθηκαν αποτελέσματα' : 'Κανένας αποθηκευμένος κωδικός'}</h3>
+              <p>${query ? 'Δοκιμάστε διαφορετικό όρο αναζήτησης.' : 'Πατήστε «+ Νέος Κωδικός» παρακάτω για να αποθηκεύσετε τον πρώτο σας λογαριασμό.'}</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(item => {
+          const isShown = revealedIds.has(item.id);
+          const masked = '•'.repeat(Math.min(Math.max(item.password.length, 8), 16));
+          const initial = (item.service.trim()[0] || '?').toUpperCase();
+          return `
+            <article class="entry-card" data-id="${escapeHtml(item.id)}">
+              <div class="entry-top">
+                <div class="entry-identity">
+                  <div class="avatar">${escapeHtml(initial)}</div>
+                  <div class="entry-title-wrap">
+                    <h3 class="entry-title">${escapeHtml(item.service)}</h3>
+                    <p class="entry-user">${escapeHtml(item.username)}</p>
+                  </div>
+                </div>
+                <div class="entry-menu">
+                  <button type="button" class="mini-btn" data-action="edit" data-id="${escapeHtml(item.id)}">Επεξ.</button>
+                  <button type="button" class="mini-btn danger" data-action="delete" data-id="${escapeHtml(item.id)}">Διαγρ.</button>
+                </div>
+              </div>
+              <div class="secret-row">
+                <span class="secret-value">${isShown ? escapeHtml(item.password) : masked}</span>
+                <button type="button" class="mini-btn" data-action="toggle" data-id="${escapeHtml(item.id)}">
+                  ${isShown ? 'Απόκρυψη' : 'Εμφάνιση'}
+                </button>
+              </div>
+              ${item.notes ? `<p class="entry-notes">${escapeHtml(item.notes)}</p>` : ''}
+              <div class="copy-actions">
+                <button type="button" class="copy-btn" data-action="copy-user" data-id="${escapeHtml(item.id)}">Αντιγρ. Χρήστη</button>
+                <button type="button" class="copy-btn primary" data-action="copy-pass" data-id="${escapeHtml(item.id)}">Αντιγρ. Κωδικού</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Διαχείριση Modals
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      // Γεννήτρια Ισχυρών Κωδικών (CSPRNG)
+      function generateStrongPassword() {
+        const len = parseInt(document.getElementById('gen-length').value, 10) || 16;
+        const useUpper = document.getElementById('gen-upper').checked;
+        const useLower = document.getElementById('gen-lower').checked;
+        const useNum = document.getElementById('gen-numbers').checked;
+        const useSym = document.getElementById('gen-symbols').checked;
+
+        let charset = '';
+        if (useUpper) charset += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        if (useLower) charset += 'abcdefghijkmnopqrstuvwxyz';
+        if (useNum) charset += '23456789';
+        if (useSym) charset += '!@#$%^&*()-_=+[]{}';
+
+        if (!charset) {
+          document.getElementById('gen-lower').checked = true;
+          charset = 'abcdefghijkmnopqrstuvwxyz';
+        }
+
+        const randomValues = new Uint32Array(len);
+        crypto.getRandomValues(randomValues);
+        let result = '';
+        for (let i = 0; i < len; i++) {
+          result += charset[randomValues[i] % charset.length];
+        }
+        document.getElementById('gen-output').textContent = result;
+        return result;
+      }
+
+      // Ενέργειες καρτών (delegation)
+      document.getElementById('entries-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const entry = entries.find(x => x.id === id);
+        if (!entry) return;
+
+        if (action === 'toggle') {
+          if (revealedIds.has(id)) revealedIds.delete(id);
+          else revealedIds.add(id);
+          renderEntries();
+        } else if (action === 'copy-user') {
+          copyText(entry.username, 'Το όνομα χρήστη');
+        } else if (action === 'copy-pass') {
+          copyText(entry.password, 'Ο κωδικός');
+        } else if (action === 'edit') {
+          document.getElementById('entry-modal-title').textContent = 'Επεξεργασία Κωδικού';
+          document.getElementById('entry-id').value = entry.id;
+          document.getElementById('entry-service').value = entry.service;
+          document.getElementById('entry-username').value = entry.username;
+          document.getElementById('entry-password').value = entry.password;
+          document.getElementById('entry-notes').value = entry.notes || '';
+          openModal('entry-modal');
+        } else if (action === 'delete') {
+          pendingDeleteId = id;
+          document.getElementById('confirm-text').textContent =
+            `Θέλετε σίγουρα να διαγράψετε τον λογαριασμό «${entry.service}»;`;
+          openModal('confirm-modal');
+        }
+      });
+
+      // Επιβεβαίωση διαγραφής
+      document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+        if (!pendingDeleteId) return;
+        entries = entries.filter(x => x.id !== pendingDeleteId);
+        revealedIds.delete(pendingDeleteId);
+        pendingDeleteId = null;
+        await saveVault();
+        renderEntries();
+        closeModal('confirm-modal');
+        showToast('Η εγγραφή διαγράφηκε');
+      });
+
+      // Προσθήκη / Επεξεργασία φόρμας
+      document.getElementById('open-add-btn').addEventListener('click', () => {
+        document.getElementById('entry-modal-title').textContent = 'Νέος Κωδικός';
+        document.getElementById('entry-form').reset();
+        document.getElementById('entry-id').value = '';
+        openModal('entry-modal');
+      });
+
+      document.getElementById('inline-gen-btn').addEventListener('click', () => {
+        document.getElementById('entry-password').value = generateStrongPassword();
+      });
+
+      document.getElementById('entry-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('entry-id').value;
+        const service = document.getElementById('entry-service').value.trim();
+        const username = document.getElementById('entry-username').value.trim();
+        const password = document.getElementById('entry-password').value;
+        const notes = document.getElementById('entry-notes').value.trim();
+
+        if (!service || !username || !password) return;
+
+        if (id) {
+          const idx = entries.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            entries[idx] = { ...entries[idx], service, username, password, notes, updatedAt: Date.now() };
+          }
+          showToast('Ο κωδικός ενημερώθηκε');
+        } else {
+          entries.unshift({
+            id: 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            service,
+            username,
+            password,
+            notes,
+            createdAt: Date.now()
+          });
+          showToast('Ο κωδικός αποθηκεύτηκε');
+        }
+
+        await saveVault();
+        renderEntries();
+        closeModal('entry-modal');
+      });
+
+      // Αναζήτηση
+      document.getElementById('search-input').addEventListener('input', renderEntries);
+      document.getElementById('clear-search').addEventListener('click', () => {
+        document.getElementById('search-input').value = '';
+        renderEntries();
+      });
+
+      // Γεννήτρια Modal events
+      document.getElementById('open-gen-btn').addEventListener('click', () => {
+        generateStrongPassword();
+        openModal('gen-modal');
+      });
+      document.getElementById('gen-refresh-btn').addEventListener('click', generateStrongPassword);
+      document.getElementById('gen-copy-btn').addEventListener('click', () => {
+        copyText(document.getElementById('gen-output').textContent, 'Ο νέος κωδικός');
+      });
+      document.getElementById('gen-length').addEventListener('input', (e) => {
+        document.getElementById('gen-length-val').textContent = e.target.value;
+        generateStrongPassword();
+      });
+      ['gen-upper', 'gen-lower', 'gen-numbers', 'gen-symbols'].forEach(id => {
+        document.getElementById(id).addEventListener('change', generateStrongPassword);
+      });
+
+      // Ρυθμίσεις & Backup Modal
+      document.getElementById('open-settings-btn').addEventListener('click', () => {
+        updateLockUI();
+        openModal('settings-modal');
+      });
+      document.getElementById('open-backup-btn').addEventListener('click', () => {
+        updateLockUI();
+        openModal('settings-modal');
+      });
+
+      // Αποθήκευση / Αλλαγή Κύριου PIN
+      document.getElementById('save-pin-btn').addEventListener('click', async () => {
+        const newPin = document.getElementById('new-pin-input').value.trim();
+        if (newPin.length < 4) {
+          showToast('Εισάγετε τουλάχιστον 4 χαρακτήρες');
+          return;
+        }
+        const hash = await sha256Hex(newPin);
+        activeSecretKey = await deriveAesKey(newPin);
+        localStorage.setItem(STORAGE_KEYS.PIN_HASH, hash);
+        await saveVault();
+        document.getElementById('new-pin-input').value = '';
+        updateLockUI();
+        showToast('Το κλείδωμα ενεργοποιήθηκε!');
+      });
+
+      // Αφαίρεση Κύριου PIN
+      document.getElementById('remove-pin-btn').addEventListener('click', async () => {
+        localStorage.removeItem(STORAGE_KEYS.PIN_HASH);
+        activeSecretKey = await getDefaultDeviceKey();
+        await saveVault();
+        updateLockUI();
+        showToast('Το κλείδωμα αφαιρέθηκε');
+      });
+
+      // Άμεσο κλείδωμα
+      document.getElementById('lock-now-btn').addEventListener('click', () => {
+        lockApp();
+      });
+
+      function lockApp() {
+        isLocked = true;
+        activeSecretKey = null;
+        entries = [];
+        revealedIds.clear();
+        renderEntries();
+        document.getElementById('unlock-input').value = '';
+        document.getElementById('unlock-error').style.display = 'none';
+        document.getElementById('lock-screen').classList.add('active');
+      }
+
+      // Ξεκλείδωμα εφαρμογής
+      async function attemptUnlock() {
+        const pin = document.getElementById('unlock-input').value;
+        const storedHash = localStorage.getItem(STORAGE_KEYS.PIN_HASH);
+        if (!storedHash) return;
+
+        const inputHash = await sha256Hex(pin);
+        if (inputHash !== storedHash) {
+          document.getElementById('unlock-error').style.display = 'block';
+          return;
+        }
+
+        activeSecretKey = await deriveAesKey(pin);
+        const ok = await loadVault();
+        if (!ok) {
+          document.getElementById('unlock-error').style.display = 'block';
+          return;
+        }
+
+        isLocked = false;
+        document.getElementById('unlock-error').style.display = 'none';
+        document.getElementById('lock-screen').classList.remove('active');
+        renderEntries();
+      }
+
+      document.getElementById('unlock-btn').addEventListener('click', attemptUnlock);
+      document.getElementById('unlock-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') attemptUnlock();
+      });
+
+      // Εξαγωγή JSON
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const backupObj = {
+          app: 'Κωδικοί iPhone PWA',
+          exportedAt: new Date().toISOString(),
+          count: entries.length,
+          entries: entries
+        };
+        const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `kodikoi-backup-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Το αντίγραφο JSON κατέβηκε!');
+      });
+
+      // Εισαγωγή JSON
+      document.getElementById('import-json-trigger').addEventListener('click', () => {
+        document.getElementById('import-file-input').click();
+      });
+
+      document.getElementById('import-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function (evt) {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            const importedList = Array.isArray(parsed) ? parsed : parsed.entries;
+            if (!Array.isArray(importedList)) throw new Error('Invalid format');
+
+            const validItems = importedList
+              .filter(x => x && x.service && x.username && x.password)
+              .map(x => ({
+                id: x.id || ('id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                service: String(x.service),
+                username: String(x.username),
+                password: String(x.password),
+                notes: x.notes ? String(x.notes) : '',
+                createdAt: x.createdAt || Date.now()
+              }));
+
+            // Συγχώνευση χωρίς διπλότυπα ID
+            const existingIds = new Set(entries.map(x => x.id));
+            let added = 0;
+            validItems.forEach(item => {
+              if (!existingIds.has(item.id)) {
+                entries.push(item);
+                added++;
+              }
+            });
+
+            await saveVault();
+            renderEntries();
+            closeModal('settings-modal');
+            showToast(`Εισήχθησαν ${added} εγγραφές!`);
+          } catch (err) {
+            showToast('Μη έγκυρο αρχείο JSON');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Εκκίνηση εφαρμογής
+      async function init() {
+        setupPWAAssets();
+        updateLockUI();
+        const hasPin = Boolean(localStorage.getItem(STORAGE_KEYS.PIN_HASH));
+        if (hasPin) {
+          lockApp();
+        } else {
+          activeSecretKey = await getDefaultDeviceKey();
+          await loadVault();
+          renderEntries();
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
