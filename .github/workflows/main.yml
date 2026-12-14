@@ -7,34 +7,36 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Select active Xcode
+      - name: Select latest Xcode
         run: |
           ls -d /Applications/Xcode*.app
-          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Selected Xcode: $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
           xcodebuild -version
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Install MAUI workload
         run: dotnet workload install maui ios --source https://api.nuget.org/v3/index.json
 
       - name: Restore NuGet packages
-        run: dotnet restore -p:TargetFrameworks=net9.0-ios
+        run: dotnet restore -p:TargetFrameworks=net11.0-ios
 
       - name: Build iOS app
-        run: dotnet build -f net9.0-ios -c Release -p:_CodesignEnabled=false
+        run: dotnet build -f net11.0-ios -c Release -p:_CodesignEnabled=false -p:XcodeVersionCheckEnabled=false
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: maui-ios-build
-          path: "**/bin/Release/net9.0-ios/ios-arm64/**"
+          path: "**/bin/Release/net11.0-ios/ios-arm64/**"
           if-no-files-found: warn
